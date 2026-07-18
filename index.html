@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StayVista — Premium Hotel Booking</title>
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        /* ----- GLOBAL STYLES ----- */
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .page-section {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .page-section.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ----- NAVBAR ----- */
+        .navbar {
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            background: #ffffff !important;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.6rem;
+            color: #1a2b4c !important;
+        }
+        .navbar-brand i {
+            color: #4f7df3;
+        }
+        .nav-link {
+            color: #1a2b4c !important;
+            font-weight: 500;
+            margin: 0 6px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .nav-link:hover,
+        .nav-link.active {
+            background: #eef3fe;
+            color: #4f7df3 !important;
+        }
+        .btn-outline-primary {
+            border-color: #4f7df3;
+            color: #4f7df3;
+        }
+        .btn-outline-primary:hover {
+            background: #4f7df3;
+            color: #fff;
+        }
+
+        /* ----- HERO ----- */
+        .hero {
+            background: linear-gradient(135deg, #0f1a3c 0%, #2a4b7c 100%);
+            padding: 80px 0 70px;
+            border-radius: 0 0 40px 40px;
+            margin-bottom: 30px;
+        }
+        .hero h1 {
+            font-weight: 700;
+            font-size: 3.2rem;
+        }
+        .hero .search-card {
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .hero .search-card .form-control,
+        .hero .search-card .form-select {
+            border-radius: 12px;
+            padding: 12px 16px;
+            border: none;
+            background: #ffffff;
+        }
+        .hero .search-card .btn-primary {
+            border-radius: 12px;
+            padding: 12px 32px;
+            background: #ff7a45;
+            border: none;
+            font-weight: 600;
+            width: 100%;
+        }
+        .hero .search-card .btn-primary:hover {
+            background: #e86836;
+        }
+
+        /* ----- CARDS ----- */
+        .hotel-card {
+            border: none;
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            height: 100%;
+            background: #fff;
+        }
+        .hotel-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1);
+        }
+        .hotel-card img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        .hotel-card .card-body {
+            padding: 1.5rem;
+        }
+        .hotel-card .rating-badge {
+            background: #1a2b4c;
+            color: #ffc107;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .price-tag {
+            font-weight: 700;
+            color: #1a2b4c;
+            font-size: 1.3rem;
+        }
+
+        /* ----- ROOM ITEMS ----- */
+        .room-item {
+            border: 1px solid #e9ecf0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            background: #fff;
+            transition: 0.2s;
+        }
+        .room-item:hover {
+            border-color: #4f7df3;
+            box-shadow: 0 4px 12px rgba(79, 125, 243, 0.08);
+        }
+        .room-item .btn-book {
+            border-radius: 30px;
+            padding: 8px 28px;
+            background: #4f7df3;
+            border: none;
+            font-weight: 600;
+        }
+        .room-item .btn-book:hover {
+            background: #3a66d9;
+        }
+
+        /* ----- DASHBOARD ----- */
+        .status-badge {
+            padding: 5px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-confirmed {
+            background: #e3f5ec;
+            color: #0c8f4a;
+        }
+        .status-pending {
+            background: #fff3e0;
+            color: #b76a0c;
+        }
+        .status-cancelled {
+            background: #fde8e8;
+            color: #b33636;
+        }
+
+        /* ----- TOAST / NOTIFICATION ----- */
+        .toast-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 9999;
+        }
+        .toast-custom {
+            background: #1a2b4c;
+            color: #fff;
+            border-radius: 14px;
+            padding: 16px 24px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+            border-left: 6px solid #4f7df3;
+        }
+        .toast-custom.success {
+            border-left-color: #28a745;
+        }
+        .toast-custom.danger {
+            border-left-color: #dc3545;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ----- MISC ----- */
+        .section-title {
+            font-weight: 700;
+            color: #1a2b4c;
+            margin-bottom: 1.8rem;
+        }
+        .avatar-placeholder {
+            background: #4f7df3;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        .review-item {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border: 1px solid #eef3fe;
+        }
+        .text-muted i {
+            margin-right: 4px;
+        }
+        footer {
+            background: #fff;
+            border-top: 1px solid #e9ecf0;
+            padding: 30px 0;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================ -->
+    <!-- TOAST CONTAINER                               -->
+    <!-- ============================================ -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ============================================ -->
+    <!-- NAVIGATION                                    -->
+    <!-- ============================================ -->
+    <nav class="navbar navbar-expand-lg sticky-top bg-white">
+        <div class="container">
+            <a class="navbar-brand" href="#"><i class="bi bi-building me-2"></i>StayVista</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link active" data-page="home" href="#">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" data-page="hotels" href="#">Hotels</a></li>
+                    <li class="nav-item" id="dashboardNav"><a class="nav-link" data-page="dashboard" href="#">Dashboard</a></li>
+                    <li class="nav-item" id="authButtons">
+                        <a class="nav-link" data-page="login" href="#"><i class="bi bi-box-arrow-in-right"></i> Login</a>
+                        <a class="nav-link" data-page="register" href="#">Register</a>
+                    </li>
+                    <li class="nav-item" id="userMenu" style="display:none;">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="avatar-placeholder" id="userAvatar">JD</span>
+                            <span class="fw-semibold" id="userNameDisplay">John</span>
+                            <a class="nav-link" id="logoutBtn" href="#" style="color:#dc3545 !important;"><i class="bi bi-box-arrow-right"></i></a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ============================================ -->
+    <!-- PAGE: HOME                                    -->
+    <!-- ============================================ -->
+    <section class="page-section active" id="page-home">
+        <!-- HERO -->
+        <div class="hero">
+            <div class="container">
+                <div class="row justify-content-center text-center text-white">
+                    <div class="col-lg-8">
+                        <h1 class="display-4 fw-bold">Find Your Perfect Stay</h1>
+                        <p class="lead mb-4">Book premium hotels at the best rates, instantly.</p>
+                    </div>
+                </div>
+                <!-- Search Card -->
+                <div class="row justify-content-center mt-3">
+                    <div class="col-lg-10">
+                        <div class="search-card">
+                            <form id="homeSearchForm">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <input type="text" class="form-control" id="homeCity" placeholder="City, e.g. Paris" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="date" class="form-control" id="homeCheckIn" required />
+                                    </div>
+                                    <div class="col-md-3">
+                                        <input type="date" class="form-control" id="homeCheckOut" required />
+                                    </div>
+                                    <div class="col-md-2">
+                                        <select class="form-select" id="homeGuests">
+                                            <option value="1">1 Guest</option>
+                                            <option value="2" selected>2 Guests</option>
+                                            <option value="3">3 Guests</option>
+                                            <option value="4">4 Guests</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-primary"><i class="bi bi-search me-2"></i>Search Hotels</button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FEATURED HOTELS -->
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">Featured Hotels</h2>
+                <a href="#" data-page="hotels" class="nav-link fw-semibold">View All <i class="bi bi-arrow-right"></i></a>
+            </div>
+            <div class="row" id="featuredHotelsGrid">
+                <!-- Dynamically injected -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: HOTELS (Search Results)                 -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-hotels">
+        <div class="container py-4">
+            <h2 class="section-title">Browse Hotels</h2>
+            <div class="row g-4" id="hotelsGrid">
+                <!-- Dynamically injected -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: HOTEL DETAIL                           -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-hotelDetail">
+        <div class="container py-4">
+            <button class="btn btn-outline-secondary mb-4" id="backToHotelsBtn"><i class="bi bi-arrow-left"></i> Back</button>
+            <div id="hotelDetailContent">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: BOOKING                                -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-book">
+        <div class="container py-4">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-header bg-transparent border-0 pt-4">
+                            <h3 class="fw-bold">Confirm Your Booking</h3>
+                        </div>
+                        <div class="card-body" id="bookingContent">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: DASHBOARD                             -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-dashboard">
+        <div class="container py-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="section-title">My Dashboard</h2>
+                <span class="badge bg-primary rounded-pill px-4 py-2" id="bookingCount">0 Bookings</span>
+            </div>
+            <div id="dashboardContent">
+                <!-- Injected by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: LOGIN                                  -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-login">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-5">
+                            <h3 class="fw-bold text-center mb-4">Welcome Back</h3>
+                            <form id="loginForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="loginEmail" placeholder="you@example.com" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="loginPassword" placeholder="••••••••" required />
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Sign In</button>
+                            </form>
+                            <p class="text-center mt-3">Don't have an account? <a href="#" data-page="register" class="nav-link d-inline fw-semibold" style="color:#4f7df3;">Register</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- PAGE: REGISTER                               -->
+    <!-- ============================================ -->
+    <section class="page-section" id="page-register">
+        <div class="container py-5">
+            <div class="row justify-content-center">
+                <div class="col-md-5">
+                    <div class="card shadow-sm border-0 rounded-4">
+                        <div class="card-body p-5">
+                            <h3 class="fw-bold text-center mb-4">Create Account</h3>
+                            <form id="registerForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Full Name</label>
+                                    <input type="text" class="form-control" id="regName" placeholder="John Doe" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="regEmail" placeholder="you@example.com" required />
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Password</label>
+                                    <input type="password" class="form-control" id="regPassword" placeholder="Min 6 chars" required />
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-bold">Create Account</button>
+                            </form>
+                            <p class="text-center mt-3">Already a member? <a href="#" data-page="login" class="nav-link d-inline fw-semibold" style="color:#4f7df3;">Login</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================ -->
+    <!-- FOOTER                                      -->
+    <!-- ============================================ -->
+    <footer>
+        <div class="container text-center text-muted small">
+            &copy; 2025 StayVista. All rights reserved. Built as a fully functional static prototype with localStorage.
+        </div>
+    </footer>
+
+    <!-- ============================================ -->
+    <!-- BOOTSTRAP JS                                 -->
+    <!-- ============================================ -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <!-- ============================================ -->
+    <!-- APPLICATION LOGIC (DATA + JS)                -->
+    <!-- ============================================ -->
+    <script>
+        // ============================================================
+        // 1. DATA (Hotels, Rooms, Default Users)
+        // ============================================================
+        const HOTELS = [{
+            id: 1,
+            name: "Grand Plaza",
+            city: "New York",
+            country: "USA",
+            rating: 4.8,
+            description: "Luxury in the heart of Manhattan with a rooftop pool and spa.",
+            image: "https://picsum.photos/seed/nyc/600/400",
+            amenities: "Free Wi-Fi, Pool, Gym, Spa"
+        }, {
+            id: 2,
+            name: "Ocean View Resort",
+            city: "Miami",
+            country: "USA",
+            rating: 4.6,
+            description: "Beachfront paradise with panoramic ocean views and fine dining.",
+            image: "https://picsum.photos/seed/miami/600/400",
+            amenities: "Beach Access, Pool, Bar, Restaurant"
+        }, {
+            id: 3,
+            name: "Mountain Lodge",
+            city: "Denver",
+            country: "USA",
+            rating: 4.4,
+            description: "Cozy alpine lodge with ski-in/ski-out access and fireplace suites.",
+            image: "https://picsum.photos/seed/denver/600/400",
+            amenities: "Ski Storage, Sauna, Fireplace, Gym"
+        }, {
+            id: 4,
+            name: "Royal Garden Hotel",
+            city: "London",
+            country: "UK",
+            rating: 4.9,
+            description: "Elegant Victorian hotel overlooking Hyde Park with afternoon tea.",
+            image: "https://picsum.photos/seed/london/600/400",
+            amenities: "Garden, Tea Room, Concierge, Library"
+        }, {
+            id: 5,
+            name: "Sakura Tower",
+            city: "Tokyo",
+            country: "Japan",
+            rating: 4.7,
+            description: "Modern high-rise with traditional Japanese onsens and city views.",
+            image: "https://picsum.photos/seed/tokyo/600/400",
+            amenities: "Onsen, Sushi Bar, Observatory, Gym"
+        }, {
+            id: 6,
+            name: "Sunset Bay Hotel",
+            city: "Bali",
+            country: "Indonesia",
+            rating: 4.5,
+            description: "Cliff-top resort with infinity pools and sunset yoga sessions.",
+            image: "https://picsum.photos/seed/bali/600/400",
+            amenities: "Infinity Pool, Yoga, Spa, Organic Restaurant"
+        }];
+
+        const ROOMS = [
+            // Grand Plaza
+            { id: 1, hotelId: 1, type: "Deluxe Suite", capacity: 2, pricePerNight: 299, available: 4 },
+            { id: 2, hotelId: 1, type: "Executive King", capacity: 2, pricePerNight: 249, available: 6 },
+            { id: 3, hotelId: 1, type: "Standard Queen", capacity: 2, pricePerNight: 189, available: 8 },
+            // Ocean View
+            { id: 4, hotelId: 2, type: "Oceanfront Suite", capacity: 2, pricePerNight: 359, available: 3 },
+            { id: 5, hotelId: 2, type: "Balcony Double", capacity: 2, pricePerNight: 279, available: 5 },
+            { id: 6, hotelId: 2, type: "Garden View", capacity: 2, pricePerNight: 219, available: 7 },
+            // Mountain Lodge
+            { id: 7, hotelId: 3, type: "Fireplace Suite", capacity: 2, pricePerNight: 289, available: 2 },
+            { id: 8, hotelId: 3, type: "Alpine Double", capacity: 2, pricePerNight: 199, available: 6 },
+            // Royal Garden
+            { id: 9, hotelId: 4, type: "Park View Room", capacity: 2, pricePerNight: 319, available: 4 },
+            { id: 10, hotelId: 4, type: "Classic Double", capacity: 2, pricePerNight: 239, available: 8 },
+            // Sakura Tower
+            { id: 11, hotelId: 5, type: "City View Twin", capacity: 2, pricePerNight: 279, available: 5 },
+            { id: 12, hotelId: 5, type: "Japanese Suite", capacity: 2, pricePerNight: 349, available: 3 },
+            // Sunset Bay
+            { id: 13, hotelId: 6, type: "Cliffside Villa", capacity: 2, pricePerNight: 399, available: 2 },
+            { id: 14, hotelId: 6, type: "Lagoon Double", capacity: 2, pricePerNight: 289, available: 4 }
+        ];
+
+        const DEFAULT_USERS = [{
+            id: 1,
+            name: "John Doe",
+            email: "john@example.com",
+            password: "123456"
+        }];
+
+        // ============================================================
+        // 2. STATE MANAGEMENT (localStorage)
+        // ============================================================
+        function getUsers() {
+            let users = localStorage.getItem('users');
+            if (!users) {
+                localStorage.setItem('users', JSON.stringify(DEFAULT_USERS));
+                return DEFAULT_USERS;
+            }
+            return JSON.parse(users);
+        }
+
+        function setUsers(users) { localStorage.setItem('users', JSON.stringify(users)); }
+
+        function getBookings() {
+            return JSON.parse(localStorage.getItem('bookings') || '[]');
+        }
+
+        function setBookings(b) { localStorage.setItem('bookings', JSON.stringify(b)); }
+
+        function getReviews() {
+            return JSON.parse(localStorage.getItem('reviews') || '[]');
+        }
+
+        function setReviews(r) { localStorage.setItem('reviews', JSON.stringify(r)); }
+
+        function getCurrentUser() {
+            return JSON.parse(localStorage.getItem('currentUser') || 'null');
+        }
+
+        function setCurrentUser(u) { localStorage.setItem('currentUser', JSON.stringify(u)); }
+
+        function getNextId(arr) { return arr.length > 0 ? Math.max(...arr.map(x => x.id)) + 1 : 1; }
+
+        // Helper to get rooms for a hotel
+        function getRoomsForHotel(hotelId) {
+            return ROOMS.filter(r => r.hotelId === hotelId);
+        }
+
+        // Helper to get hotel by id
+        function getHotel(id) { return HOTELS.find(h => h.id === id); }
+
+        // Helper to get room by id
+        function getRoom(id) { return ROOMS.find(r => r.id === id); }
+
+        // ============================================================
+        // 3. TOAST NOTIFICATIONS
+        // ============================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast-custom ${type}`;
+            toast.innerHTML = `<i class="bi bi-${type === 'success' ? 'check-circle' : type === 'danger' ? 'x-circle' : 'info-circle'} me-2"></i> ${message}`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300); }, 3500);
+        }
+
+        // ============================================================
+        // 4. NAVIGATION
+        // ============================================================
+        let currentPage = 'home';
+        let selectedHotelId = null;
+        let selectedRoomId = null;
+        let bookingParams = {};
+
+        function navigateTo(page, data = null) {
+            // Hide all
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`page-${page}`);
+            if (target) target.classList.add('active');
+
+            // Nav links active state
+            document.querySelectorAll('.nav-link[data-page]').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll(`.nav-link[data-page="${page}"]`).forEach(el => el.classList.add('active'));
+
+            currentPage = page;
+
+            // Render logic
+            if (page === 'home') renderFeaturedHotels();
+            if (page === 'hotels') renderHotels();
+            if (page === 'hotelDetail' && data) {
+                selectedHotelId = data;
+                renderHotelDetail(data);
+            }
+            if (page === 'book' && data) {
+                selectedRoomId = data.roomId;
+                bookingParams = data;
+                renderBooking(data);
+            }
+            if (page === 'dashboard') renderDashboard();
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateAuthUI();
+        }
+
+        // Event listeners for nav links
+        document.querySelectorAll('.nav-link[data-page]').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.preventDefault();
+                const page = el.getAttribute('data-page');
+                if (page === 'logout') return;
+                navigateTo(page);
+            });
+        });
+
+        // Back button for hotel detail
+        document.getElementById('backToHotelsBtn').addEventListener('click', () => {
+            navigateTo('hotels');
+        });
+
+        // Home search form
+        document.getElementById('homeSearchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const city = document.getElementById('homeCity').value.trim();
+            if (!city) {
+                showToast('Please enter a city name.', 'danger');
+                return;
+            }
+            // Store in session for hotels page
+            sessionStorage.setItem('searchCity', city);
+            navigateTo('hotels');
+        });
+
+        // ============================================================
+        // 5. RENDER: FEATURED HOTELS (Home)
+        // ============================================================
+        function renderFeaturedHotels() {
+            const grid = document.getElementById('featuredHotelsGrid');
+            const featured = HOTELS.slice(0, 4);
+            grid.innerHTML = featured.map(h => buildHotelCard(h)).join('');
+        }
+
+        // ============================================================
+        // 6. RENDER: HOTELS LIST
+        // ============================================================
+        function renderHotels(filterCity = null) {
+            const grid = document.getElementById('hotelsGrid');
+            let list = [...HOTELS];
+            const search = sessionStorage.getItem('searchCity') || filterCity;
+            if (search) {
+                list = list.filter(h => h.city.toLowerCase().includes(search.toLowerCase()));
+                sessionStorage.removeItem('searchCity');
+            }
+            if (list.length === 0) {
+                grid.innerHTML =
+                    `<div class="col-12 text-center py-5"><h4>No hotels found in "${search || 'this area'}"</h4><a href="#" data-page="hotels" class="nav-link" onclick="navigateTo('hotels')">Clear filter</a></div>`;
+                return;
+            }
+            grid.innerHTML = list.map(h => buildHotelCard(h)).join('');
+        }
+
+        function buildHotelCard(hotel) {
+            const rooms = getRoomsForHotel(hotel.id);
+            const minPrice = rooms.length > 0 ? Math.min(...rooms.map(r => r.pricePerNight)) : 0;
+            return `
+            <div class="col-md-6 col-xl-4">
+                <div class="hotel-card">
+                    <img src="${hotel.image}" alt="${hotel.name}" onerror="this.src='https://picsum.photos/seed/fallback/600/400'" />
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title fw-bold">${hotel.name}</h5>
+                            <span class="rating-badge"><i class="bi bi-star-fill"></i> ${hotel.rating}</span>
+                        </div>
+                        <p class="text-muted small"><i class="bi bi-geo-alt"></i> ${hotel.city}, ${hotel.country}</p>
+                        <p class="card-text small">${hotel.description.substring(0, 80)}...</p>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span class="price-tag">$${minPrice} <small class="text-muted fw-normal">/ night</small></span>
+                            <a href="#" class="btn btn-sm btn-outline-primary rounded-pill px-4" onclick="event.preventDefault(); navigateTo('hotelDetail', ${hotel.id})">View Rooms</a>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // ============================================================
+        // 7. RENDER: HOTEL DETAIL
+        // ============================================================
+        function renderHotelDetail(hotelId) {
+            const hotel = getHotel(hotelId);
+            if (!hotel) { showToast('Hotel not found', 'danger');
+                navigateTo('hotels'); return; }
+            const container = document.getElementById('hotelDetailContent');
+            const rooms = getRoomsForHotel(hotelId);
+            const reviews = getReviews().filter(r => r.hotelId === hotelId);
+
+            let roomsHtml = rooms.length === 0 ? '<p class="text-muted">No rooms available for this hotel.</p>' :
+                rooms.map(r => {
+                    const avail = r.available;
+                    return `
+                <div class="room-item d-flex flex-wrap align-items-center justify-content-between">
+                    <div>
+                        <h5 class="fw-bold mb-1">${r.type}</h5>
+                        <p class="small text-muted mb-0"><i class="bi bi-people"></i> ${r.capacity} guests • <i class="bi bi-door-open"></i> ${avail} rooms left</p>
+                        <p class="small mt-1"><span class="badge bg-light text-dark">$${r.pricePerNight} / night</span></p>
+                    </div>
+                    <div class="mt-2 mt-md-0">
+                        ${avail > 0 ? `<a href="#" class="btn btn-book btn-primary" onclick="event.preventDefault(); initiateBooking(${r.id}, ${hotelId})">Book Now</a>` 
+                                    : `<span class="badge bg-secondary">Sold Out</span>`}
+                    </div>
+                </div>`;
+                }).join('');
+
+            let reviewsHtml = reviews.length === 0 ? '<p class="text-muted">No reviews yet. Be the first!</p>' :
+                reviews.map(r => `
+                <div class="review-item">
+                    <div class="d-flex justify-content-between">
+                        <strong>${r.userName}</strong>
+                        <span class="text-warning">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
+                    </div>
+                    <p class="mb-0 small">${r.comment}</p>
+                    <small class="text-muted">${new Date(r.date).toLocaleDateString()}</small>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+            <div class="row">
+                <div class="col-lg-8">
+                    <img src="${hotel.image}" class="img-fluid rounded-4 w-100" style="max-height:400px; object-fit:cover;" onerror="this.src='https://picsum.photos/seed/fallback/800/400'" />
+                </div>
+                <div class="col-lg-4">
+                    <h2 class="fw-bold">${hotel.name}</h2>
+                    <p class="text-muted"><i class="bi bi-geo-alt"></i> ${hotel.city}, ${hotel.country}</p>
+                    <p><span class="rating-badge"><i class="bi bi-star-fill"></i> ${hotel.rating}</span></p>
+                    <p>${hotel.description}</p>
+                    <p><i class="bi bi-wifi"></i> ${hotel.amenities}</p>
+                </div>
+            </div>
+            <hr class="my-4" />
+            <h4 class="fw-bold">Available Rooms</h4>
+            ${roomsHtml}
+            <hr class="my-4" />
+            <h4 class="fw-bold">Guest Reviews</h4>
+            ${reviewsHtml}
+            ${getCurrentUser() ? `
+            <div class="card border-0 shadow-sm mt-4 rounded-4">
+                <div class="card-body">
+                    <h5>Write a Review</h5>
+                    <form id="reviewForm">
+                        <div class="mb-3">
+                            <select class="form-select" id="reviewRating" required>
+                                <option value="5">5 ★ - Excellent</option>
+                                <option value="4">4 ★ - Very Good</option>
+                                <option value="3">3 ★ - Good</option>
+                                <option value="2">2 ★ - Fair</option>
+                                <option value="1">1 ★ - Poor</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control" id="reviewComment" rows="2" placeholder="Share your experience..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Submit Review</button>
+                    </form>
+                </div>
+            </div>` : `<p class="mt-3"><a href="#" data-page="login" class="nav-link d-inline fw-semibold" onclick="navigateTo('login')">Login</a> to write a review.</p>`}
+            `;
+
+            // Review form handler
+            const form = document.getElementById('reviewForm');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const rating = parseInt(document.getElementById('reviewRating').value);
+                    const comment = document.getElementById('reviewComment').value.trim();
+                    if (!comment) { showToast('Please write a comment.', 'danger'); return; }
+                    const user = getCurrentUser();
+                    if (!user) { showToast('Please login first.', 'danger'); return; }
+                    const reviews = getReviews();
+                    reviews.push({
+                        id: getNextId(reviews),
+                        hotelId: hotelId,
+                        userId: user.id,
+                        userName: user.name,
+                        rating: rating,
+                        comment: comment,
+                        date: new Date().toISOString()
+                    });
+                    setReviews(reviews);
+                    showToast('Review submitted successfully!', 'success');
+                    renderHotelDetail(hotelId);
+                });
+            }
+        }
+
+        // ============================================================
+        // 8. BOOKING FLOW
+        // ============================================================
+        function initiateBooking(roomId, hotelId) {
+            const user = getCurrentUser();
+            if (!user) {
+                showToast('Please login to book a room.', 'danger');
+                navigateTo('login');
+                return;
+            }
+            const room = getRoom(roomId);
+            if (!room || room.available <= 0) {
+                showToast('This room is no longer available.', 'danger');
+                return;
+            }
+            // Get dates from search or default to tomorrow + 2 days
+            const today = new Date();
+            const checkIn = new Date(today);
+            checkIn.setDate(today.getDate() + 1);
+            const checkOut = new Date(today);
+            checkOut.setDate(today.getDate() + 3);
+
+            navigateTo('book', {
+                roomId: roomId,
+                hotelId: hotelId,
+                checkIn: checkIn.toISOString().split('T')[0],
+                checkOut: checkOut.toISOString().split('T')[0],
+                guests: 2
+            });
+        }
+
+        function renderBooking(params) {
+            const room = getRoom(params.roomId);
+            const hotel = getHotel(params.hotelId);
+            if (!room || !hotel) { showToast('Invalid booking parameters.', 'danger');
+                navigateTo('hotels'); return; }
+
+            const nights = Math.max(1, Math.floor((new Date(params.checkOut) - new Date(params.checkIn)) / (1000 * 60 * 60 * 24)));
+            const total = nights * room.pricePerNight;
+            const user = getCurrentUser();
+
+            const container = document.getElementById('bookingContent');
+            container.innerHTML = `
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="bg-light p-4 rounded-4">
+                        <h5 class="fw-bold">Booking Summary</h5>
+                        <table class="table table-borderless mt-3">
+                            <tr><td><strong>Hotel</strong></td><td>${hotel.name}</td></tr>
+                            <tr><td><strong>Room</strong></td><td>${room.type}</td></tr>
+                            <tr><td><strong>Check-in</strong></td><td>${new Date(params.checkIn).toLocaleDateString()}</td></tr>
+                            <tr><td><strong>Check-out</strong></td><td>${new Date(params.checkOut).toLocaleDateString()}</td></tr>
+                            <tr><td><strong>Nights</strong></td><td>${nights}</td></tr>
+                            <tr><td><strong>Guests</strong></td><td>${params.guests}</td></tr>
+                            <tr><td><strong>Price / night</strong></td><td>$${room.pricePerNight}</td></tr>
+                            <tr class="border-top"><td><strong>Total</strong></td><td><h4 class="fw-bold text-primary">$${total.toFixed(2)}</h4></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm rounded-4">
+                        <div class="card-body">
+                            <h5 class="fw-bold">Guest Details</h5>
+                            <p><strong>${user.name}</strong><br />${user.email}</p>
+                            <hr />
+                            <button class="btn btn-success w-100 py-3 fw-bold" id="confirmBookingBtn"><i class="bi bi-check-circle"></i> Confirm Booking</button>
+                            <p class="text-muted small mt-2 text-center">By confirming, you agree to our terms.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            `;
+
+            document.getElementById('confirmBookingBtn').addEventListener('click', () => {
+                // Check availability again
+                const currentRoom = getRoom(room.id);
+                if (!currentRoom || currentRoom.available <= 0) {
+                    showToast('Sorry, this room is no longer available.', 'danger');
+                    navigateTo('hotelDetail', hotel.id);
+                    return;
+                }
+
+                // Deduct availability
+                currentRoom.available -= 1;
+                // Save booking
+                const bookings = getBookings();
+                const newBooking = {
+                    id: getNextId(bookings),
+                    userId: user.id,
+                    roomId: room.id,
+                    hotelId: hotel.id,
+                    hotelName: hotel.name,
+                    roomType: room.type,
+                    checkIn: params.checkIn,
+                    checkOut: params.checkOut,
+                    guests: params.guests,
+                    totalPrice: total,
+                    status: 'confirmed',
+                    bookingDate: new Date().toISOString()
+                };
+                bookings.push(newBooking);
+                setBookings(bookings);
+                showToast(`Booking confirmed at ${hotel.name}!`, 'success');
+                // Redirect to dashboard
+                navigateTo('dashboard');
+            });
+        }
+
+        // ============================================================
+        // 9. RENDER: DASHBOARD
+        // ============================================================
+        function renderDashboard() {
+            const user = getCurrentUser();
+            if (!user) {
+                document.getElementById('dashboardContent').innerHTML = `
+                <div class="alert alert-info">Please <a href="#" data-page="login" class="nav-link d-inline fw-semibold" onclick="navigateTo('login')">Login</a> to view your bookings.</div>
+                `;
+                document.getElementById('bookingCount').textContent = '0 Bookings';
+                return;
+            }
+
+            const bookings = getBookings().filter(b => b.userId === user.id);
+            document.getElementById('bookingCount').textContent = `${bookings.length} Bookings`;
+
+            if (bookings.length === 0) {
+                document.getElementById('dashboardContent').innerHTML = `
+                <div class="text-center py-5">
+                    <i class="bi bi-calendar-check display-1 text-muted"></i>
+                    <h4 class="mt-3">No bookings yet</h4>
+                    <p class="text-muted">Start exploring hotels and book your perfect stay.</p>
+                    <a href="#" data-page="hotels" class="btn btn-primary rounded-pill px-4" onclick="navigateTo('hotels')">Browse Hotels</a>
+                </div>
+                `;
+                return;
+            }
+
+            let html = `
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Booking #</th>
+                            <th>Hotel</th>
+                            <th>Room</th>
+                            <th>Check-in</th>
+                            <th>Check-out</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            bookings.sort((a, b) => new Date(b.bookingDate) - new Date(a.bookingDate));
+            bookings.forEach(b => {
+                const statusClass = b.status === 'confirmed' ? 'status-confirmed' : b.status === 'pending' ?
+                    'status-pending' : 'status-cancelled';
+                const cancelBtn = b.status === 'confirmed' ?
+                    `<button class="btn btn-sm btn-outline-danger rounded-pill" onclick="cancelBooking(${b.id})">Cancel</button>` :
+                    `<span class="text-muted">—</span>`;
+                html += `
+                <tr>
+                    <td><span class="fw-bold">#${String(b.id).padStart(6, '0')}</span></td>
+                    <td><strong>${b.hotelName}</strong></td>
+                    <td>${b.roomType}</td>
+                    <td>${new Date(b.checkIn).toLocaleDateString()}</td>
+                    <td>${new Date(b.checkOut).toLocaleDateString()}</td>
+                    <td>$${b.totalPrice.toFixed(2)}</td>
+                    <td><span class="status-badge ${statusClass}">${b.status.charAt(0).toUpperCase() + b.status.slice(1)}</span></td>
+                    <td>${cancelBtn}</td>
+                </tr>
+                `;
+            });
+            html += `</tbody></table></div>`;
+            document.getElementById('dashboardContent').innerHTML = html;
+        }
+
+        // Cancel booking
+        function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) return;
+            const bookings = getBookings();
+            const idx = bookings.findIndex(b => b.id === bookingId);
+            if (idx === -1) return;
+            const booking = bookings[idx];
+            if (booking.status !== 'confirmed') { showToast('This booking cannot be cancelled.', 'danger'); return; }
+
+            // Refund availability
+            const room = getRoom(booking.roomId);
+            if (room) room.available += 1;
+
+            booking.status = 'cancelled';
+            setBookings(bookings);
+            showToast(`Booking #${String(bookingId).padStart(6, '0')} cancelled.`, 'success');
+            renderDashboard();
+        }
+
+        // ============================================================
+        // 10. AUTH: LOGIN / REGISTER / LOGOUT
+        // ============================================================
+        function updateAuthUI() {
+            const user = getCurrentUser();
+            const authBtns = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            const dashNav = document.getElementById('dashboardNav');
+
+            if (user) {
+                authBtns.style.display = 'none';
+                userMenu.style.display = 'flex';
+                document.getElementById('userNameDisplay').textContent = user.name;
+                document.getElementById('userAvatar').textContent = user.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                dashNav.style.display = 'block';
+            } else {
+                authBtns.style.display = 'flex';
+                userMenu.style.display = 'none';
+                dashNav.style.display = 'none';
+                // If on dashboard, redirect to home
+                if (currentPage === 'dashboard') navigateTo('home');
+            }
+        }
+
+        // Login Form
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const users = getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+            if (!user) {
+                showToast('Invalid email or password.', 'danger');
+                return;
+            }
+            setCurrentUser({ id: user.id, name: user.name, email: user.email });
+            showToast(`Welcome back, ${user.name}!`, 'success');
+            navigateTo('home');
+        });
+
+        // Register Form
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            if (!name || !email || !password) { showToast('Please fill all fields.', 'danger'); return; }
+            if (password.length < 6) { showToast('Password must be at least 6 characters.', 'danger'); return; }
+            const users = getUsers();
+            if (users.find(u => u.email === email)) {
+                showToast('Email already registered.', 'danger');
+                return;
+            }
+            const newUser = { id: getNextId(users), name, email, password };
+            users.push(newUser);
+            setUsers(users);
+            showToast('Account created successfully! Please login.', 'success');
+            navigateTo('login');
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('currentUser');
+            showToast('Logged out successfully.', 'info');
+            navigateTo('home');
+        });
+
+        // ============================================================
+        // 11. INITIALIZATION
+        // ============================================================
+        function init() {
+            // Set default dates in search
+            const today = new Date();
+            const checkIn = new Date(today);
+            checkIn.setDate(today.getDate() + 1);
+            const checkOut = new Date(today);
+            checkOut.setDate(today.getDate() + 3);
+            document.getElementById('homeCheckIn').value = checkIn.toISOString().split('T')[0];
+            document.getElementById('homeCheckOut').value = checkOut.toISOString().split('T')[0];
+
+            renderFeaturedHotels();
+            updateAuthUI();
+            // If user is on dashboard but not logged in, redirect to home
+            if (currentPage === 'dashboard' && !getCurrentUser()) navigateTo('home');
+        }
+
+        init();
+    </script>
+</body>
+</html>
